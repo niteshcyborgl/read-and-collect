@@ -140,6 +140,11 @@ async function open(cfi){
       if (!el.closest('[dir]')) el.dir = 'auto';
       if (/[\u0600-\u06FF]/.test(el.textContent)) el.style.lineHeight = '2.4';
     });
+    // The book's own frame must not slide sideways either.
+    contents.window.addEventListener('scroll', () => {
+      if (set.scrolled) return;
+      for (const e of [contents.document.scrollingElement, contents.document.body]) if (e && e.scrollLeft) e.scrollLeft = 0;
+    });
     let x, y;
     contents.document.addEventListener('touchstart', e => { x = e.touches[0].screenX; y = e.touches[0].screenY; }, {passive:true});
     contents.document.addEventListener('touchend', e => {
@@ -154,8 +159,8 @@ async function open(cfi){
     return contents.addStylesheet(FONTS).then(() => doc.fonts.ready).then(later);
   });
   rendition.themes.default({
-    html:{background: bg + ' !important'},
-    body:{color: ink + ' !important', background: bg + ' !important'},
+    html:{background: bg + ' !important', margin:'0 !important', padding:'0 !important'},
+    body:{'max-width':'none !important', 'margin':'0 !important', color: ink + ' !important', background: bg + ' !important'},
     'body, p, li, blockquote':{'font-family':"'Noto Serif','Noto Serif Devanagari','Noto Serif Bengali','Noto Nastaliq Urdu',serif !important",'line-height': set.line + ' !important'}
   });
   rendition.themes.fontSize(set.size + '%');
@@ -178,11 +183,31 @@ async function open(cfi){
   rendition.on('rendered', later);
   rendition.on('relocated', later);
   await rendition.display(cfi);
+  let timer;
+  const box = rendition.manager.container;
+  pageX = box.scrollLeft;
+  box.addEventListener('scroll', () => {
+    clearTimeout(timer);
+    // While text is selected the page stays put.
+    if (!set.scrolled && selecting()) { if (box.scrollLeft !== pageX) box.scrollLeft = pageX; }
+    else timer = setTimeout(snap, 200);
+  });
   marks.forEach(draw);
   locate(book, bookInfo);
 }
 
+// A page must start on a whole column; bring it back if it has drifted.
+let pageX = 0;
+const selecting = () => !!current || rendition.getContents().some(c => !c.window.getSelection().isCollapsed);
+function snap(){
+  const m = rendition && rendition.manager;
+  if (!m || set.scrolled || !m.layout.delta || selecting()) return;
+  const c = m.container, x = Math.round(c.scrollLeft / m.layout.delta) * m.layout.delta;
+  if (Math.abs(x - c.scrollLeft) > 1) c.scrollLeft = x;
+  pageX = c.scrollLeft;
+}
 function redraw(){
+  snap();
   if (rendition && rendition.manager) rendition.views().forEach(v => v.pane && v.pane.render());
 }
 function later(){ [100, 600, 2000].forEach(ms => setTimeout(redraw, ms)); }

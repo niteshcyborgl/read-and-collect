@@ -1,5 +1,5 @@
 // Change VERSION whenever any app file changes, or phones keep the old copy.
-const VERSION = 'rc-1';
+const VERSION = 'rc-3';
 const FILES = ["./", "index.html", "app.css", "app.js", "jszip.min.js", "epub.min.js", "dexie.min.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys =>
