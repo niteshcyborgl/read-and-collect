@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self'; style-src 'self' 'unsafe-inline' blob: https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'self' blob:">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0d6b57">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Read &amp; Collect</title>
+<meta name="claude:search" content="An EPUB reader with a bookshelf library, in the style of mobile book readers. Import books, read in English, Hindi, Urdu or Bangla, and collect words and sentences.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="top">
+  <button id="back">‹ Library</button>
+  <span id="title">No book open</span>
+</header>
+<section id="library">
+  <div class="bar"><label class="btn">Add books<input id="file" type="file" accept=".epub,application/epub+zip" multiple hidden></label><span id="counts"></span></div>
+  <div class="bar" style="margin-top:8px"><button id="words">Words</button><button id="sentences">Sentences</button><button id="stats">Dashboard</button><button id="backup">Backup</button><label class="btn">Restore<input id="restore" type="file" accept=".json,application/json" hidden></label></div>
+  <div class="bar" style="margin-top:8px"><input id="search" type="search" placeholder="Search title or author" aria-label="Search books"><select id="sort" aria-label="Sort"><option value="lastOpened">Recent</option><option value="title">Title</option><option value="author">Author</option></select></div>
+  <p id="note" role="status"></p>
+  <div id="shelf"></div>
+  <button id="resume" hidden>Resume reading</button>
+</section>
+<section id="list" hidden>
+  <div class="bar"><button id="listback">‹ Library</button><strong id="listname"></strong><button id="add">Add word</button></div>
+  <input id="find" type="search" placeholder="Search" aria-label="Search list" style="margin-top:8px">
+  <select id="bybook" aria-label="Book"></select>
+  <select id="bystatus" aria-label="Status"><option value="">All statuses</option><option>New</option><option>Learning</option><option>Known</option></select>
+  <select id="order" aria-label="Order"><option value="new">Newest first</option><option value="az">A to Z</option></select>
+  <div class="bar"><button id="csv">Export CSV</button><button id="txt">Export TXT for Anki</button></div>
+  <div id="items"></div>
+</section>
+<main id="view"></main>
+<div id="status"></div>
+<div id="dim"></div>
+<footer id="bottom">
+  <div id="fontbox" hidden><button id="smaller">A−</button><button id="bigger">A+</button><button id="spacing">Spacing</button><button id="mode">Scroll mode</button></div>
+  <div id="lightbox" hidden><input id="light" type="range" min="0" max="70" aria-label="Dim page" style="flex:1"></div>
+  <div class="row"><button id="prev" aria-label="Previous">‹</button><input id="slider" type="range" min="0" max="100" step="0.1" aria-label="Position in book"><span id="pct"></span><button id="next" aria-label="Next">›</button></div>
+  <div class="row"><button id="toc" aria-label="Contents">☰</button><button id="theme" aria-label="Day or night">◐</button><button id="bright" aria-label="Brightness">☀</button><button id="star" aria-label="Bookmark this page">☆</button><button id="font" aria-label="Text settings">A±</button></div>
+</footer>
+<div id="drawer" hidden></div>
+<section id="panel" hidden aria-live="polite">
+  <div id="colors"></div>
+  <div><button id="word">Underline</button><button id="sent">Highlight</button><button id="copy">Copy</button><button id="cancel" aria-label="Close">✕</button></div>
+  <p id="picked" dir="auto"></p><p id="context" hidden></p>
+</section>
+<script src="jszip.min.js"></script>
+<script src="epub.min.js"></script>
+<script src="dexie.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
